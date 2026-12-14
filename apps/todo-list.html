@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+      padding: 32px;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .app-header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #1a1d29;
+      letter-spacing: -0.5px;
+    }
+    .app-header p {
+      color: #8a94a6;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .progress-bar-bg {
+      height: 10px;
+      background: #e9ecf2;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      border-radius: 6px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    #task-input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e4e7ec;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #task-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+    #add-btn {
+      padding: 0 22px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+    #add-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4); }
+    #add-btn:active { transform: translateY(0); }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: #f1f3f6;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .filter-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748b;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: #fff;
+      color: #4f46e5;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .task-list {
+      list-style: none;
+      max-height: 420px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+    .task-list::-webkit-scrollbar { width: 6px; }
+    .task-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid #e9ecf2;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      transition: all 0.2s;
+      animation: fadeIn 0.3s ease;
+    }
+    .task-item:hover {
+      border-color: #d0d5e0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: #a0aab8;
+    }
+
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      margin-right: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .task-checkbox:checked {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-color: #4f46e5;
+    }
+    .task-checkbox:checked::after {
+      content: '✓';
+      color: #fff;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .task-text {
+      flex: 1;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: #1a1d29;
+      word-break: break-word;
+      outline: none;
+      transition: background 0.15s;
+    }
+    .task-text:focus, .task-text.editing {
+      background: #f1f3f6;
+      border: 1px solid #6366f1;
+      padding: 5px;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .task-item:hover .task-actions { opacity: 1; }
+
+    .edit-btn, .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .edit-btn:hover { color: #4f46e5; background: #eef2ff; }
+    .delete-btn:hover { color: #dc2626; background: #fee2e2; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
+
+    .clear-btn {
+      width: 100%;
+      padding: 12px;
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .clear-btn:hover { background: #fecaca; }
+    .clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @media (max-width: 600px) {
+      .container { padding: 24px 20px; }
+      .input-group { flex-direction: column; }
+      #add-btn { padding: 14px; justify-content: center; }
+      .task-actions { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" role="application" aria-label="To-Do List Application">
+    <div class="app-header">
+      <h1><i class="fas fa-list-check me-2"></i>To-Do List</h1>
+      <p>Stay organized and get things done.</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressLabel">0 of 0 completed</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="task-input" placeholder="Add a new task..." aria-label="Enter task description" />
+      <button id="add-btn" aria-label="Add task">
+        <i class="fas fa-plus"></i> Add
+      </button>
+    </div>
+
+    <div class="filters" role="group" aria-label="Task filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+
+    <ul class="task-list" id="task-list" role="list"></ul>
+
+    <button class="clear-btn" id="clear-completed">
+      <i class="fas fa-trash me-1"></i> Clear Completed Tasks
+    </button>
+  </div>
+
+  <script>
+    /* ============================================================
+       TO-DO LIST LOGIC
+       ============================================================ */
+    const TASKS_KEY = 'tasks';
+    const taskInput = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+    const taskList = document.getElementById('task-list');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const clearCompletedBtn = document.getElementById('clear-completed');
+
+    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+    let currentFilter = 'all';
+
+    function saveTasks() {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateProgress() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+      document.getElementById('progressLabel').textContent = `${completed} of ${total} completed`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      // Clear completed button state
+      const hasCompleted = completed > 0;
+      clearCompletedBtn.disabled = !hasCompleted;
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      // Filter
+      const filtered = tasks.filter(task => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'active') return !task.completed;
+        if (currentFilter === 'completed') return task.completed;
+        return true;
+      });
+
+      // Empty state
+      if (filtered.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-state';
+        empty.innerHTML = `
+          <i class="fas fa-clipboard-list"></i>
+          <p>${currentFilter === 'all'
+            ? 'No tasks yet. Add one above!'
+            : currentFilter === 'active'
+              ? 'No active tasks. Great job!'
+              : 'No completed tasks yet.'}</p>
+        `;
+        taskList.appendChild(empty);
+        updateProgress();
+        return;
+      }
+
+      filtered.forEach(task => {
+        // IMPORTANT: find real index in `tasks` array (not filtered index)
+        const realIndex = tasks.indexOf(task);
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-index="${realIndex}" aria-label="Toggle task" />
+          <span class="task-text" data-index="${realIndex}" tabindex="0" role="button" aria-label="Edit task">${escapeHtml(task.text)}</span>
+          <div class="task-actions">
+            <button class="edit-btn" data-index="${realIndex}" aria-label="Edit"><i class="fas fa-pen"></i></button>
+            <button class="delete-btn" data-index="${realIndex}" aria-label="Delete"><i class="fas fa-trash"></i></button>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+
+      updateProgress();
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      tasks.push({ text, completed: false });
+      taskInput.value = '';
+      saveTasks();
+      renderTasks();
+    }
+
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    /* ---------- EVENT DELEGATION ---------- */
+    taskList.addEventListener('click', (e) => {
+      const target = e.target;
+      const indexAttr = target.closest('[data-index]')?.dataset.index;
+      if (indexAttr === undefined) return;
+      const index = Number(indexAttr);
+      const task = tasks[index];
+      if (!task) return;
+
+      if (target.classList.contains('task-checkbox')) {
+        task.completed = target.checked;
+        saveTasks();
+        renderTasks();
+      } else if (target.closest('.delete-btn')) {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      } else if (target.closest('.edit-btn') || target.classList.contains('task-text')) {
+        const span = target.classList.contains('task-text')
+          ? target
+          : target.closest('.task-item').querySelector('.task-text');
+        if (!span) return;
+
+        span.contentEditable = 'true';
+        span.classList.add('editing');
+        span.focus();
+
+        // Select all text for quick replacement
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        const saveEdit = () => {
+          const newText = span.textContent.trim();
+          if (newText) {
+            task.text = newText;
+            saveTasks();
+          }
+          span.contentEditable = 'false';
+          span.classList.remove('editing');
+          renderTasks();
+        };
+
+        span.addEventListener('blur', saveEdit, { once: true });
+        span.addEventListener('keydown', (ke) => {
+          if (ke.key === 'Enter') { ke.preventDefault(); span.blur(); }
+          if (ke.key === 'Escape') { span.textContent = task.text; span.blur(); }
+        });
+      }
+    });
+
+    /* ---------- FILTERS ---------- */
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTasks();
+      });
+    });
+
+    /* ---------- CLEAR COMPLETED ---------- */
+    clearCompletedBtn.addEventListener('click', () => {
+      const before = tasks.length;
+      tasks = tasks.filter(t => !t.completed);
+      if (tasks.length !== before) {
+        saveTasks();
+        renderTasks();
+      }
+    });
+
+    /* ---------- INIT ---------- */
+    renderTasks();
+  </script>
+</body>
+</html>
